@@ -101,6 +101,7 @@ class AppContainer(
             downloaderFactory = downloaderFactory,
             verifier = ApkVerifier(appContext.packageManager),
             installer = apkInstaller,
+            userAgent = "OpenWrist ${BuildConfig.VERSION_NAME}",
         )
     }
 }

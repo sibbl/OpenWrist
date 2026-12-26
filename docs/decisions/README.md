@@ -21,3 +21,4 @@ behind it is forgotten.
 | [0008](0008-refresh-as-foreground-work.md) | Refresh repositories as foreground work | proposed |
 | [0009](0009-automatic-google-play-upload.md) | Upload releases to Google Play automatically | proposed |
 | [0010](0010-play-one-version-code-behind.md) | Google Play builds are one versionCode behind F-Droid | proposed |
+| [0011](0011-use-wifi-for-local-apk-downloads.md) | Use Wi-Fi for local APK downloads | proposed |

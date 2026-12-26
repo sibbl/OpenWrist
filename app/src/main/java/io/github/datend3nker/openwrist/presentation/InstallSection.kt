@@ -77,6 +77,7 @@ private fun ProgressButton(
 private fun installErrorText(error: InstallError): String =
     when (error) {
         InstallError.DownloadFailed -> stringResource(R.string.install_error_download)
+        InstallError.WifiUnavailable -> stringResource(R.string.install_error_wifi)
         is InstallError.VerificationFailed -> stringResource(R.string.install_error_verification)
         InstallError.InstallerUnavailable -> stringResource(R.string.install_error_installer)
         is InstallError.InstallerFailed ->

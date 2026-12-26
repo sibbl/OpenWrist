@@ -22,6 +22,9 @@ dependencies {
     // `api`, because callers pass the library types (Repository, AppVersion) in.
     api(project(":repo"))
     implementation(libs.core.ktx)
+    implementation(libs.ktor.client.okhttp)
+    implementation(libs.okhttp)
 
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
 }

@@ -33,6 +33,7 @@
     <string name="install_installing">Installing…</string>
     <string name="install_retry">Try again</string>
     <string name="install_error_download">Download failed</string>
+    <string name="install_error_wifi">Connect your watch to Wi-Fi to download from this local repository.</string>
     <string name="install_error_verification">The download does not match the repository, so it was not installed.</string>
     <string name="install_error_installer">The system installer could not be started.</string>
     <string name="install_error_conflict">Conflicts with the installed app, which may be signed with another key.</string>

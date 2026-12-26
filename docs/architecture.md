@@ -100,7 +100,14 @@ only be disabled.
    signer, because the preferred signer may belong to the phone builds only.
    For installed apps only versions with the installed signer count.
 2. `InstallManager` downloads the APK. The F-Droid downloader tries the
-   mirrors and checks the SHA-256 hash from the signed index.
+   mirrors and checks the SHA-256 hash from the signed index. For a recognized
+   local repository, OpenWrist requests Wi-Fi for the APK download only (15 s
+   acquisition timeout), uses a separate HTTP engine whose DNS and sockets
+   are bound to that network, and releases it after success, failure or
+   cancellation. Public repositories and concurrent index/icon requests retain
+   the default Android network. No process-wide network binding or fallback
+   through Bluetooth/LTE for local APKs. See
+   [ADR 0011](decisions/0011-use-wifi-for-local-apk-downloads.md).
 3. `ApkVerifier` checks the file again before anything is installed: SHA-256
    hash, package name, version code and signing certificates, all compared
    with the signed index. Any mismatch stops the installation.

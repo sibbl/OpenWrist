@@ -85,6 +85,14 @@ local and use the repository URL with its trusted fingerprint.
 </network-security-config>
 ```
 
+With the watch paired over Bluetooth, turn off wireless debugging before
+trying a local APK update so an ADB connection does not keep Wi-Fi awake.
+Verify that the system installer appears and that public repository downloads
+still work on the default network. If the watch cannot obtain Wi-Fi, expect
+the Wi-Fi-specific error instead of an indefinite progress bar. The 15-second
+limit is for acquiring Wi-Fi, not for downloading the APK itself. See
+[ADR 0011](decisions/0011-use-wifi-for-local-apk-downloads.md).
+
 ## Everyday commands
 
 ```sh

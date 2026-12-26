@@ -26,6 +26,7 @@
     <string name="install_installing">Wird installiert…</string>
     <string name="install_retry">Erneut versuchen</string>
     <string name="install_error_download">Download fehlgeschlagen</string>
+    <string name="install_error_wifi">Verbinde die Uhr mit dem WLAN, um aus diesem lokalen Repository herunterzuladen.</string>
     <string name="install_error_verification">Der Download passt nicht zum Repository und wurde nicht installiert.</string>
     <string name="install_error_installer">Der Systeminstaller konnte nicht gestartet werden.</string>
     <string name="install_error_conflict">Konflikt mit der installierten App, die womöglich mit einem anderen Schlüssel signiert ist.</string>

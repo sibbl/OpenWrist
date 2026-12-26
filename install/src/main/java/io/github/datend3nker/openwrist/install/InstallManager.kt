@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import org.fdroid.database.AppVersion
 import org.fdroid.database.Repository
@@ -30,7 +31,9 @@ class InstallManager(
     private val downloaderFactory: DownloaderFactory,
     private val verifier: ApkVerifier,
     private val installer: ApkInstaller,
+    userAgent: String = "OpenWrist",
 ) {
+    private val downloadRoute = ApkDownloadRoute(downloaderFactory, AndroidWifiDownloadFactory(context, userAgent))
     private val apkDir = File(context.cacheDir, "apks")
 
     private val mutableStates = MutableStateFlow<Map<String, InstallState>>(emptyMap())
@@ -69,11 +72,7 @@ class InstallManager(
         apkFile: File,
     ): InstallState {
         val error =
-            if (download(repo, version, apkFile)) {
-                verify(version, apkFile)?.let { InstallError.VerificationFailed(it) }
-            } else {
-                InstallError.DownloadFailed
-            }
+            download(repo, version, apkFile) ?: verify(version, apkFile)?.let { InstallError.VerificationFailed(it) }
         return if (error == null) install(version, apkFile) else InstallState.Failed(error)
     }
 
@@ -104,40 +103,45 @@ class InstallManager(
         }
     }
 
-    /**
-     * Returns false if the download failed. The downloader tries every mirror
-     * and also checks the SHA-256 hash from the index while downloading.
-     */
+    /** Returns the download error, or null when the signed index's file has been downloaded. */
     @Suppress("TooGenericExceptionCaught") // the library throws IOException, Ktor and its own exceptions
     private suspend fun download(
         repo: Repository,
         version: AppVersion,
         apkFile: File,
-    ): Boolean =
-        withContext(Dispatchers.IO) {
-            try {
-                startDownload(repo, version, apkFile)
-                true
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Downloading ${version.packageName} failed", e)
-                false
+    ): InstallError? =
+        try {
+            downloadRoute.withFactory(repo.address) { factory ->
+                runInterruptible(Dispatchers.IO) { startDownload(factory, repo, version, apkFile) }
             }
+            null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: WifiUnavailableException) {
+            Log.w(TAG, "Wi-Fi unavailable for ${version.packageName}", e)
+            InstallError.WifiUnavailable
+        } catch (e: Exception) {
+            Log.w(TAG, "Downloading ${version.packageName} failed", e)
+            InstallError.DownloadFailed
         }
 
     private fun startDownload(
+        factory: DownloaderFactory,
         repo: Repository,
         version: AppVersion,
         apkFile: File,
     ) {
         apkDir.mkdirs()
-        val downloader = downloaderFactory.create(repo, repo.fileUri(version.file.name), version.file, apkFile)
+        val downloader = factory.create(repo, repo.fileUri(version.file.name), version.file, apkFile)
         downloader.setListener { bytesRead, totalBytes ->
             val progress = if (totalBytes > 0) bytesRead.toFloat() / totalBytes else null
             setState(version.packageName, InstallState.Downloading(progress))
         }
-        downloader.download()
+        try {
+            downloader.download()
+        } finally {
+            downloader.close()
+        }
     }
 
     private fun setState(

@@ -28,6 +28,9 @@ sealed interface InstallError {
     /** The APK could not be downloaded from any mirror, or its hash was wrong. */
     data object DownloadFailed : InstallError
 
+    /** A local repository requires an available Wi-Fi network. */
+    data object WifiUnavailable : InstallError
+
     data class VerificationFailed(
         val error: VerificationError,
     ) : InstallError
